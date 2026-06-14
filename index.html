@@ -1,1 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram 2014</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #f5f5f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            background: #fff;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            background: #f8f8f8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .sidebar-icons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: #666;
+            transition: color 0.2s;
+            border-radius: 4px;
+        }
+
+        .icon-btn:hover {
+            background: #f0f0f0;
+            color: #0088cc;
+        }
+
+        .search-container {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            background: #f5f5f5;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box:focus {
+            border-color: #0088cc;
+            background: #fff;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            list-style: none;
+        }
+
+        .chat-item {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-item:hover {
+            background: #f5f5f5;
+        }
+
+        .chat-item.active {
+            background: #e8f4f8;
+            border-left: 3px solid #0088cc;
+        }
+
+        .chat-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .chat-avatar.blue {
+            background: linear-gradient(135deg, #0088cc 0%, #0066aa 100%);
+        }
+
+        .chat-avatar.green {
+            background: linear-gradient(135deg, #31a24c 0%, #1f7a3a 100%);
+        }
+
+        .chat-avatar.orange {
+            background: linear-gradient(135deg, #ff9800 0%, #e68900 100%);
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-preview {
+            font-size: 12px;
+            color: #999;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 4px;
+        }
+
+        .chat-time {
+            font-size: 12px;
+            color: #bbb;
+            flex-shrink: 0;
+        }
+
+        /* Main Chat Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f8f8;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0088cc 0%, #0066aa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .chat-header-text h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .chat-header-text p {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #666;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .action-btn:hover {
+            color: #0088cc;
+        }
+
+        /* Messages Area */
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #fff;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 60%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message.received .message-bubble {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .message.sent .message-bubble {
+            background: #0088cc;
+            color: white;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+            text-align: center;
+        }
+
+        .date-divider {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 15px 20px;
+            border-top: 1px solid #e0e0e0;
+            background: #f8f8f8;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .input-icons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #0088cc;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .input-btn:hover {
+            opacity: 0.7;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 13px;
+            font-family: inherit;
+            resize: none;
+            max-height: 100px;
+            outline: none;
+            background: white;
+            transition: border-color 0.2s;
+        }
+
+        .message-input:focus {
+            border-color: #0088cc;
+        }
+
+        .send-btn {
+            background: #0088cc;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #0077bb;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+
+        .no-chat {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #999;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+            }
+
+            .message-bubble {
+                max-width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>Telegram</h1>
+                <div class="sidebar-icons">
+                    <button class="icon-btn">+</button>
+                    <button class="icon-btn">⋯</button>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Search...">
+            </div>
+
+            <ul class="chat-list" id="chatList">
+                <li class="chat-item active" onclick="selectChat(this, 'Alice')">
+                    <div class="chat-avatar blue">A</div>
+                    <div class="chat-info">
+                        <div class="chat-name">Alice</div>
+                        <div class="chat-preview">Hey, how are you?</div>
+                    </div>
+                    <div class="chat-time">2:30 PM</div>
+                </li>
+                <li class="chat-item" onclick="selectChat(this, 'Bob')">
+                    <div class="chat-avatar green">B</div>
+                    <div class="chat-info">
+                        <div class="chat-name">Bob</div>
+                        <div class="chat-preview">See you tomorrow!</div>
+                    </div>
+                    <div class="chat-time">1:15 PM</div>
+                </li>
+                <li class="chat-item" onclick="selectChat(this, 'Charlie')">
+                    <div class="chat-avatar orange">C</div>
+                    <div class="chat-info">
+                        <div class="chat-name">Charlie</div>
+                        <div class="chat-preview">Thanks for the update</div>
+                    </div>
+                    <div class="chat-time">11:45 AM</div>
+                </li>
+                <li class="chat-item" onclick="selectChat(this, 'Diana')">
+                    <div class="chat-avatar">D</div>
+                    <div class="chat-info">
+                        <div class="chat-name">Diana</div>
+                        <div class="chat-preview">Call me when you're free</div>
+                    </div>
+                    <div class="chat-time">Yesterday</div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="main-content">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <div class="chat-header-avatar">A</div>
+                    <div class="chat-header-text">
+                        <h2 id="chatName">Alice</h2>
+                        <p>online</p>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button class="action-btn">📞</button>
+                    <button class="action-btn">ℹ️</button>
+                </div>
+            </div>
+
+            <div class="messages" id="messages">
+                <div class="date-divider">Today</div>
+                
+                <div class="message received">
+                    <div>
+                        <div class="message-bubble">Hey! How are you doing?</div>
+                        <div class="message-time">2:15 PM</div>
+                    </div>
+                </div>
+
+                <div class="message sent">
+                    <div>
+                        <div class="message-bubble">Hi Alice! I'm doing great, thanks for asking!</div>
+                        <div class="message-time">2:16 PM</div>
+                    </div>
+                </div>
+
+                <div class="message received">
+                    <div>
+                        <div class="message-bubble">That's awesome! Want to grab coffee later?</div>
+                        <div class="message-time">2:18 PM</div>
+                    </div>
+                </div>
+
+                <div class="message sent">
+                    <div>
+                        <div class="message-bubble">Sounds perfect! What time works for you?</div>
+                        <div class="message-time">2:20 PM</div>
+                    </div>
+                </div>
+
+                <div class="message received">
+                    <div>
+                        <div class="message-bubble">How about 4 PM at the usual place?</div>
+                        <div class="message-time">2:30 PM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-icons">
+                    <button class="input-btn">📎</button>
+                </div>
+                <input type="text" class="message-input" id="messageInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectChat(element, chatName) {
+            // Remove active class from all items
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked item
+            element.classList.add('active');
+            
+            // Update chat header
+            document.getElementById('chatName').textContent = chatName;
+            
+            // Clear messages and show demo messages
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = `
+                <div class="date-divider">Today</div>
+                <div class="message received">
+                    <div>
+                        <div class="message-bubble">Hi from ${chatName}!</div>
+                        <div class="message-time">2:15 PM</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            const messagesDiv = document.getElementById('messages');
+            
+            // Add sent message
+            const sentMessage = document.createElement('div');
+            sentMessage.className = 'message sent';
+            sentMessage.innerHTML = `
+                <div>
+                    <div class="message-bubble">${escapeHtml(message)}</div>
+                    <div class="message-time">Just now</div>
+                </div>
+            `;
+            messagesDiv.appendChild(sentMessage);
+            
+            // Simulate received message
+            setTimeout(() => {
+                const receivedMessage = document.createElement('div');
+                receivedMessage.className = 'message received';
+                receivedMessage.innerHTML = `
+                    <div>
+                        <div class="message-bubble">Thanks for the message!</div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                `;
+                messagesDiv.appendChild(receivedMessage);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }, 1000);
+            
+            // Clear input
+            input.value = '';
+            
+            // Scroll to bottom
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initial scroll to bottom
+        document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+    </script>
+</body>
+</html>
